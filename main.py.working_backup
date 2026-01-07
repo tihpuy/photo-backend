@@ -1,0 +1,30 @@
+from fastapi import FastAPI, UploadFile, File
+from fastapi.responses import JSONResponse
+from pathlib import Path
+import shutil
+
+app = FastAPI()
+
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+@app.post("/upload")
+async def upload_file(file: UploadFile = File(...)):
+    dest = UPLOAD_DIR / file.filename
+    with dest.open("wb") as f:
+        shutil.copyfileobj(file.file, f)
+    return {"filename": file.filename, "path": str(dest), "size": dest.stat().st_size}
+
+@app.post("/photo-advice")
+def photo_advice(payload: dict):
+    # QUICK FIX endpoint: confirms your iPhone app can call the backend successfully.
+    # Next step is to paste back in your full ranking logic.
+    return JSONResponse({
+        "ok": True,
+        "message": "photo-advice endpoint is live. Paste in sun/weather/OSM ranking logic next.",
+        "input": payload
+    })

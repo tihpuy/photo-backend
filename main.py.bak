@@ -1,0 +1,17 @@
+from fastapi import FastAPI, UploadFile, File
+from pathlib import Path
+
+app = FastAPI()
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+@app.post("/upload")
+async def upload_file(file: UploadFile = File(...)):
+    data = await file.read()
+    out_path = UPLOAD_DIR / file.filename
+    out_path.write_bytes(data)
+    return {"filename": file.filename, "path": str(out_path), "size": len(data)}
